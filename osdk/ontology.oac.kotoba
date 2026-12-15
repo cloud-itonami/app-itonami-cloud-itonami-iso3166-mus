@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-mus
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.musmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-mus")
+  (:iri-base "https://itonami.cloud/ns/mus-market-entry-compliance#")
+
+  (class :mus-market-entry-compliance/MarketEntryApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:mus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mus-market-entry-compliance/entityId)
+    (:required [:mus-market-entry-compliance/entityId :mus-market-entry-compliance/vendorName :mus-market-entry-compliance/iso3166Code :mus-market-entry-compliance/submissionTimestamp :mus-market-entry-compliance/currentPhase :mus-market-entry-compliance/governorVerdict :mus-market-entry-compliance/llmConfidenceScore])
+    (:invariant "An application must have at least one CBRIS registration and one e-Procurement registration before governor checks can execute.")
+    (:meaning "S-form state object for a market-entry application lifecycle"))
+
+  (class :mus-market-entry-compliance/CbrisRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:mus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mus-market-entry-compliance/entityId)
+    (:required [:mus-market-entry-compliance/entityId :mus-market-entry-compliance/registrationNumber :mus-market-entry-compliance/registeredEntityName :mus-market-entry-compliance/registrationDate :mus-market-entry-compliance/isActive])
+    (:invariant "A blocking check that fails must set the governor verdict to 'hold' or 'reject' and prevent pipeline advancement.")
+    (:meaning "S-form state object for individual compliance governor checks"))
+
+  (class :mus-market-entry-compliance/EprocurementRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:mus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mus-market-entry-compliance/entityId)
+    (:required [:mus-market-entry-compliance/entityId :mus-market-entry-compliance/vendorId :mus-market-entry-compliance/registrationStatus :mus-market-entry-compliance/registrationDate :mus-market-entry-compliance/isVerified])
+    (:invariant "Audit entries are immutable once written; no update or delete operations are permitted.")
+    (:meaning "S-form state object for append-only audit records"))
+
+  (class :mus-market-entry-compliance/ComplianceGovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:mus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mus-market-entry-compliance/entityId)
+    (:required [:mus-market-entry-compliance/entityId :mus-market-entry-compliance/checkName :mus-market-entry-compliance/checkResult :mus-market-entry-compliance/executionTimestamp :mus-market-entry-compliance/isBlocking])
+    (:invariant "Only one phase may be active at any time; phase transitions must be sequential (0→1→2→3).")
+    (:meaning "S-form state object for the phased rollout gate"))
+
+  (class :mus-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:mus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mus-market-entry-compliance/entityId)
+    (:required [:mus-market-entry-compliance/entityId :mus-market-entry-compliance/actionType :mus-market-entry-compliance/actorId :mus-market-entry-compliance/occurredAt :mus-market-entry-compliance/payloadHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only audit record in the immutable ledger capturing state transitions and decisions."))
+
+  (class :mus-market-entry-compliance/RolloutPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:mus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :mus-market-entry-compliance/entityId)
+    (:required [:mus-market-entry-compliance/entityId :mus-market-entry-compliance/phaseNumber :mus-market-entry-compliance/phaseDescription :mus-market-entry-compliance/activationTimestamp :mus-market-entry-compliance/isCurrent])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A phase gate in the 0→3 phased rollout for the market-entry compliance service."))
+
+  (relation :mus-market-entry-compliance/applicationHasCbrisRegistration
+    (:from :mus-market-entry-compliance/MarketEntryApplication)
+    (:to :mus-market-entry-compliance/CbrisRegistration)
+    (:foreign-key :mus-market-entry-compliance/entityId))
+
+  (relation :mus-market-entry-compliance/applicationHasEprocurementRegistration
+    (:from :mus-market-entry-compliance/MarketEntryApplication)
+    (:to :mus-market-entry-compliance/EprocurementRegistration)
+    (:foreign-key :mus-market-entry-compliance/entityId))
+
+  (relation :mus-market-entry-compliance/applicationUnderwentGovernorChecks
+    (:from :mus-market-entry-compliance/MarketEntryApplication)
+    (:to :mus-market-entry-compliance/ComplianceGovernorCheck)
+    (:foreign-key :mus-market-entry-compliance/entityId))
+
+  (relation :mus-market-entry-compliance/applicationProducedAuditEntries
+    (:from :mus-market-entry-compliance/MarketEntryApplication)
+    (:to :mus-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :mus-market-entry-compliance/entityId))
+
+  (relation :mus-market-entry-compliance/applicationGatedByRolloutPhase
+    (:from :mus-market-entry-compliance/MarketEntryApplication)
+    (:to :mus-market-entry-compliance/RolloutPhase)
+    (:foreign-key :mus-market-entry-compliance/entityId))
+
+  (action :mus-market-entry-compliance/submit-market-entry-application
+    (:target :mus-market-entry-compliance/MarketEntryApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new market-entry application and initiates the langgraph-clj StateGraph pipeline (intake → advise → govern → decide)."))
+
+  (action :mus-market-entry-compliance/run-compliance-governor
+    (:target :mus-market-entry-compliance/ComplianceGovernorCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes all 7 governor checks against a market-entry application and records results."))
+
+  (action :mus-market-entry-compliance/verify-cbris-registration
+    (:target :mus-market-entry-compliance/CbrisRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verifies a CBRIS company registration against the Corporate and Business Registration Department records."))
+
+  (action :mus-market-entry-compliance/approve-rollout-phase
+    (:target :mus-market-entry-compliance/RolloutPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances the rollout gate to the next phase (0→1→2→3) after all checks pass."))
+
+  (action :mus-market-entry-compliance/record-audit-entry
+    (:target :mus-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger capturing a state transition or decision."))
+
+)
