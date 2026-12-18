@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MarketEntryApplication } from './MarketEntryApplication.js';
+import type { Iso3166MusSchemeEntry } from './Iso3166MusSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RolloutPhase {
+export namespace Iso3166MusReceipt {
   export type PropertyKeys =
-    | 'activationTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCurrent'
-    | 'phaseDescription'
-    | 'phaseNumber'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly application: $SingleLinkAccessor<MarketEntryApplication>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166MusSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActivationTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activationTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace RolloutPhase {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace RolloutPhase {
     /**
      *   property status: active
      *
-     *   display name: 'IsCurrent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCurrent: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseDescription'
+     *   display name: 'ReceiptId'
      */
-    readonly phaseDescription: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PhaseNumber'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly phaseNumber: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace RolloutPhase {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RolloutPhase, RolloutPhase.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166MusReceipt, Iso3166MusReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RolloutPhase.Props = keyof RolloutPhase.Props,
-  > = $Osdk.Instance<RolloutPhase, OPTIONS, K>;
+    K extends keyof Iso3166MusReceipt.Props = keyof Iso3166MusReceipt.Props,
+  > = $Osdk.Instance<Iso3166MusReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RolloutPhase.Props = keyof RolloutPhase.Props,
+    K extends keyof Iso3166MusReceipt.Props = keyof Iso3166MusReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RolloutPhase extends $ObjectTypeDefinition {
+export interface Iso3166MusReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RolloutPhase';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166MusReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RolloutPhase.ObjectSet;
-    props: RolloutPhase.Props;
-    linksType: RolloutPhase.Links;
-    strictProps: RolloutPhase.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RolloutPhase';
-    description: 'A phase gate in the 0→3 phased rollout for the market-entry compliance service.';
-    displayName: 'Rollout Phase Gate';
+    objectSet: Iso3166MusReceipt.ObjectSet;
+    props: Iso3166MusReceipt.Props;
+    linksType: Iso3166MusReceipt.Links;
+    strictProps: Iso3166MusReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166MusReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-MUS.';
+    displayName: 'ISO3166-MUS Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface RolloutPhase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      application: $ObjectMetadata.Link<MarketEntryApplication, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166MusSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActivationTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      activationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface RolloutPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface RolloutPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCurrent'
+       *   display name: 'OntologyVerificationState'
        */
-      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseDescription'
+       *   display name: 'ReceiptId'
        */
-      phaseDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseNumber'
+       *   display name: 'RepositoryAnchorId'
        */
-      phaseNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface RolloutPhase extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RolloutPhase';
+    rid: 'ri.Iso3166MusReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RolloutPhase = {
+export const Iso3166MusReceipt = {
   type: 'object',
-  apiName: 'RolloutPhase',
+  apiName: 'Iso3166MusReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RolloutPhase',
+    rid: 'ri.Iso3166MusReceipt',
   },
-} satisfies RolloutPhase & { internalDoNotUseMetadata: { rid: string } } as RolloutPhase;
+} satisfies Iso3166MusReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166MusReceipt;
